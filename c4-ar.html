@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мультиконтейнерна архітектура (C4 Model) — Skin Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Afacad+Flux:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Afacad Flux', sans-serif;
+            background-color: #f1f5f9;
+        }
+        .slide-title {
+            font-family: 'Comfortaa', cursive;
+        }
+        /* Тонка світло-сіра сітка для інженерного вигляду слайда */
+        .tech-grid-white {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+                              linear-gradient(to bottom, #f1f5f9 1px, transparent 1px);
+        }
+        /* Анімація передачі даних (пульсуючий лінк) */
+        @keyframes flow-active {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .flow-line {
+            stroke-dasharray: 8;
+            animation: flow-active 1.5s infinite linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- ОСНОВНИЙ СЛАЙД (ПРОПОРЦІЇ 16:9) -->
+    <div id="slide" class="w-full max-w-[1240px] aspect-[16/9] bg-white rounded-[24px] shadow-2xl border border-slate-200 p-8 flex flex-col justify-between relative overflow-hidden tech-grid-white">
+        
+        <!-- КУТОВІ ТЕХНІЧНІ РАМКИ -->
+        <div class="absolute top-6 left-6 w-6 h-6 border-t-2 border-l-2 border-slate-300"></div>
+        <div class="absolute top-6 right-6 w-6 h-6 border-t-2 border-r-2 border-slate-300"></div>
+        <div class="absolute bottom-6 left-6 w-6 h-6 border-b-2 border-l-2 border-slate-300"></div>
+        <div class="absolute bottom-6 right-6 w-6 h-6 border-b-2 border-r-2 border-slate-300"></div>
+
+        <!-- ВЕРХНЯ ЧАСТИНА: ЗАГОЛОВОК -->
+        <div class="flex justify-between items-start z-10">
+            <div>
+                <h2 class="slide-title text-4xl text-slate-800 font-bold tracking-tight">
+                    Мультиконтейнерна архітектура системи (C4 Model)
+                </h2>
+                <p class="text-slate-400 text-xs mt-1 uppercase tracking-wider font-semibold">Рівень контейнерів (C4 Level 2) в ізольованому середовищі docker compose</p>
+            </div>
+            <div class="flex items-center gap-2 bg-slate-50 border border-slate-100 px-3 py-1 rounded-full">
+                <span class="w-2 h-2 rounded-full bg-[#bc84ee]"></span>
+                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">skin_net (bridge)</span>
+            </div>
+        </div>
+
+        <!-- ЦЕНТРАЛЬНА ЧАСТИНА: ДІАГРАМА ТА ОПИС -->
+        <div class="grid grid-cols-12 gap-8 my-auto items-center z-10">
+            
+            <!-- ЛІВА СТОРОНА: КУБИ-КОНТЕЙНЕРИ СИСТЕМИ (СХЕМА) -->
+            <div class="col-span-7 bg-white/60 border border-slate-200/80 rounded-3xl p-4 relative flex flex-col items-center justify-center h-[340px] shadow-sm">
+                
+                <svg viewBox="0 0 520 280" class="w-full h-full">
+                    <!-- Декоративна рамка віртуальної мережі -->
+                    <rect x="5" y="5" width="510" height="270" rx="15" fill="none" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4" />
+                    <text x="20" y="24" class="text-[9px] font-bold fill-slate-400 tracking-wider">VIRTUAL BRIDGE NETWORK: skin_net</text>
+
+                    <!-- ЛІНКИ ВЗАЄМОДІЇ (FLOW LINES) -->
+                    <!-- React to Nginx -->
+                    <path id="linkClientNginx" d="M 90 140 L 160 140" fill="none" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- Nginx to FastAPI -->
+                    <path id="linkNginxFastAPI" d="M 230 140 L 300 140" fill="none" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- FastAPI to Redis -->
+                    <path id="linkFastAPIRedis" d="M 370 115 L 430 75" fill="none" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- Redis to Celery -->
+                    <path id="linkRedisCelery" d="M 460 100 L 460 160" fill="none" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- Celery to PostgreSQL -->
+                    <path id="linkCeleryPostgres" d="M 430 205 L 370 245" fill="none" stroke="#cbd5e1" stroke-width="2" />
+                    <!-- FastAPI to PostgreSQL -->
+                    <path id="linkFastAPIPostgres" d="M 335 170 L 335 220" fill="none" stroke="#cbd5e1" stroke-width="2" />
+
+                    <!-- КОНТЕЙНЕР 1: КЛІЄНТ (REACT SPA) -->
+                    <g id="nodeClient" class="cursor-pointer transition-transform duration-300 hover:scale-105">
+                        <rect x="20" y="105" width="70" height="70" rx="10" fill="#fcf6f5" stroke="#bc84ee" stroke-width="2" />
+                        <text x="55" y="140" text-anchor="middle" class="text-[10px] font-bold fill-slate-800">Клієнт</text>
+                        <text x="55" y="155" text-anchor="middle" class="text-[7px] fill-slate-400">React SPA</text>
+                    </g>
+
+                    <!-- КОНТЕЙНЕР 2: ШЛЮЗ (NGINX) -->
+                    <g id="nodeNginx" class="cursor-pointer transition-transform duration-300 hover:scale-105">
+                        <rect x="160" y="105" width="70" height="70" rx="10" fill="#fcf6f5" stroke="#475569" stroke-width="2" />
+                        <text x="195" y="140" text-anchor="middle" class="text-[10px] font-bold fill-slate-800">Шлюз</text>
+                        <text x="195" y="155" text-anchor="middle" class="text-[7px] fill-slate-400">Nginx</text>
+                    </g>
+
+                    <!-- КОНТЕЙНЕР 3: БЕКЕНД (FASTAPI) -->
+                    <g id="nodeFastAPI" class="cursor-pointer transition-transform duration-300 hover:scale-105">
+                        <rect x="300" y="105" width="70" height="70" rx="10" fill="#fcf6f5" stroke="#bc84ee" stroke-width="2" />
+                        <text x="335" y="140" text-anchor="middle" class="text-[10px] font-bold fill-slate-800">Бекенд</text>
+                        <text x="335" y="155" text-anchor="middle" class="text-[7px] fill-slate-400">FastAPI</text>
+                    </g>
+
+                    <!-- КОНТЕЙНЕР 4: БРОКЕР (REDIS) -->
+                    <g id="nodeRedis" class="cursor-pointer transition-transform duration-300 hover:scale-105">
+                        <rect x="425" y="35" width="70" height="65" rx="10" fill="#fcf6f5" stroke="#e07a5f" stroke-width="2" />
+                        <text x="460" y="65" text-anchor="middle" class="text-[10px] font-bold fill-slate-800">Брокер</text>
+                        <text x="460" y="80" text-anchor="middle" class="text-[7px] fill-slate-400">Redis 7</text>
+                    </g>
+
+                    <!-- КОНТЕЙНЕР 5: ВОРКЕР ШІ (CELERY) -->
+                    <g id="nodeCelery" class="cursor-pointer transition-transform duration-300 hover:scale-105">
+                        <rect x="425" y="160" width="70" height="65" rx="10" fill="#fcf6f5" stroke="#e07a5f" stroke-width="2" />
+                        <text x="460" y="190" text-anchor="middle" class="text-[10px] font-bold fill-slate-800">Воркер ШІ</text>
+                        <text x="460" y="205" text-anchor="middle" class="text-[7px] fill-slate-400">Celery + YOLO</text>
+                    </g>
+
+                    <!-- КОНТЕЙНЕР 6: СХОВИЩЕ (POSTGRESQL) -->
+                    <g id="nodePostgres" class="cursor-pointer transition-transform duration-300 hover:scale-105">
+                        <rect x="300" y="220" width="70" height="50" rx="10" fill="#fcf6f5" stroke="#475569" stroke-width="2" />
+                        <text x="335" y="245" text-anchor="middle" class="text-[10px] font-bold fill-slate-800">СУБД</text>
+                        <text x="335" y="258" text-anchor="middle" class="text-[7px] fill-slate-400">PostgreSQL 16</text>
+                    </g>
+                </svg>
+
+            </div>
+
+            <!-- ПРАВА СТОРОНА: СУВОРИЙ ТЕХНІЧНИЙ ОПИС (БЕЗ ПОМИЛОК) -->
+            <div class="col-span-5 flex flex-col gap-3 h-[340px] justify-between">
+                
+                <!-- Клієнт -->
+                <div id="descClient" class="p-2 border-l-4 border-[#bc84ee] bg-slate-50 transition-all rounded-r-lg">
+                    <h4 class="text-xs font-bold text-slate-800">Клієнт (React 18 SPA + TS):</h4>
+                    <p class="text-[10px] text-slate-500">Візуалізація трендів, радарних зональних діаграм та інтерактивного дашборду результатів ШІ за допомогою Chart.js.</p>
+                </div>
+
+                <!-- Шлюз -->
+                <div id="descNginx" class="p-2 border-l-4 border-slate-500 bg-slate-50 transition-all rounded-r-lg">
+                    <h4 class="text-xs font-bold text-slate-800">Шлюз (Nginx Reverse Proxy):</h4>
+                    <p class="text-[10px] text-slate-500">Єдина точка входу (порт 80). Маршрутизує запити, забезпечує CORS-ізоляцію та безпечну роздачу статичних теплових карт.</p>
+                </div>
+
+                <!-- Бекенд -->
+                <div id="descFastAPI" class="p-2 border-l-4 border-[#bc84ee] bg-slate-50 transition-all rounded-r-lg">
+                    <h4 class="text-xs font-bold text-slate-800">Бекенд (FastAPI App Server):</h4>
+                    <p class="text-[10px] text-slate-500">REST API на базі ASGI. Реалізує авторизацію OAuth2/JWT, валідацію Pydantic та асинхронне спілкування з PostgreSQL через SQLAlchemy.</p>
+                </div>
+
+                <!-- Сховище (СУБД) -->
+                <div id="descPostgres" class="p-2 border-l-4 border-slate-500 bg-slate-50 transition-all rounded-r-lg">
+                    <h4 class="text-xs font-bold text-slate-800">Сховище (PostgreSQL 16 СУБД):</h4>
+                    <p class="text-[10px] text-slate-500">Персистентне зберігання профілів користувачів, обстежень та зональних оцінок щільності з підтримкою транзакційної ACID-цілісності.</p>
+                </div>
+
+                <!-- Асинхронний ШІ потік -->
+                <div id="descAI" class="p-2 border-l-4 border-[#e07a5f] bg-slate-50 transition-all rounded-r-lg">
+                    <h4 class="text-xs font-bold text-slate-800">Брокер задач &amp; Воркер ШІ (Redis + Celery):</h4>
+                    <p class="text-[10px] text-slate-500">Redis 7 чергує задачі. Celery воркер з конфігурацією <code class="bg-slate-200 px-0.5 rounded text-[8px] font-mono">--concurrency=2</code> виконує інференс YOLOv8 на CPU без блокування основного API.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- НИЖНЯ ЧАСТИНА: МЕТРИКИ ОПТИМІЗАЦІЇ КОНТЕЙНЕРІВ -->
+        <div class="grid grid-cols-4 gap-4 pt-4 border-t border-slate-100 z-10 text-center">
+            <div class="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
+                <span class="block text-slate-400 text-[9px] uppercase font-bold tracking-wider">Мережа</span>
+                <span class="text-sm font-bold text-slate-700">7 ізольованих контейнерів</span>
+            </div>
+            <div class="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
+                <span class="block text-[#e07a5f] text-[9px] uppercase font-bold tracking-wider">Конкурентність</span>
+                <span class="text-sm font-bold text-[#e07a5f]">Concurrency = 2 (потоки CPU)</span>
+            </div>
+            <div class="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
+                <span class="block text-slate-400 text-[9px] uppercase font-bold tracking-wider">Використання ОЗУ</span>
+                <span class="text-sm font-bold text-slate-700">Споживання до 700 МБ</span>
+            </div>
+            <div class="bg-slate-50/50 p-2 rounded-xl border border-slate-100">
+                <span class="block text-slate-400 text-[9px] uppercase font-bold tracking-wider">Розгортання</span>
+                <span class="text-sm font-bold text-[#bc84ee]">Локальна On-Premise архітектура</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Лінки зв'язку
+        const links = {
+            clientNginx: document.getElementById('linkClientNginx'),
+            nginxFastAPI: document.getElementById('linkNginxFastAPI'),
+            fastAPIRedis: document.getElementById('linkFastAPIRedis'),
+            redisCelery: document.getElementById('linkRedisCelery'),
+            celeryPostgres: document.getElementById('linkCeleryPostgres'),
+            fastAPIPostgres: document.getElementById('linkFastAPIPostgres')
+        };
+
+        // Текстові блоки опису
+        const descBlocks = {
+            client: document.getElementById('descClient'),
+            nginx: document.getElementById('descNginx'),
+            fastapi: document.getElementById('descFastAPI'),
+            postgres: document.getElementById('descPostgres'),
+            ai: document.getElementById('descAI')
+        };
+
+        // Функція підсвічування лінка та тексту
+        function highlight(linkElement, descBlock, strokeColor) {
+            if (linkElement) {
+                linkElement.setAttribute('stroke', strokeColor);
+                linkElement.setAttribute('stroke-width', '3.5');
+                linkElement.classList.add('flow-line');
+            }
+            if (descBlock) {
+                descBlock.style.transform = 'translateX(8px)';
+                descBlock.style.backgroundColor = strokeColor === '#bc84ee' ? '#f5f3ff' : strokeColor === '#e07a5f' ? '#fff7ed' : '#f8fafc';
+            }
+        }
+
+        // Очистити підсвічування
+        function clearAll() {
+            Object.values(links).forEach(l => {
+                l.setAttribute('stroke', '#cbd5e1');
+                l.setAttribute('stroke-width', '2');
+                l.classList.remove('flow-line');
+            });
+            Object.values(descBlocks).forEach(b => {
+                b.style.transform = 'none';
+                b.style.backgroundColor = '#f8fafc';
+            });
+        }
+
+        let simInterval;
+
+        // Інтерактивна симуляція ланцюжка запитів
+        function runSimulation() {
+            clearAll();
+            
+            // Крок 1: Клієнт ➔ Nginx (Завантаження зображення)
+            setTimeout(() => {
+                highlight(links.clientNginx, descBlocks.client, '#bc84ee');
+            }, 0);
+
+            // Крок 2: Nginx ➔ FastAPI (Проксіювання Multipart)
+            setTimeout(() => {
+                highlight(links.nginxFastAPI, descBlocks.nginx, '#475569');
+            }, 1200);
+
+            // Крок 3: FastAPI створює запис зі статусом "PROCESSING" у PostgreSQL
+            setTimeout(() => {
+                highlight(links.fastAPIPostgres, descBlocks.postgres, '#475569');
+            }, 2400);
+
+            // Крок 4: FastAPI асинхронно публікує задачу в Redis
+            setTimeout(() => {
+                highlight(links.fastAPIRedis, descBlocks.fastapi, '#bc84ee');
+            }, 3600);
+
+            // Крок 5: Celery Worker забирає задачу з Redis черги та робить ШІ інференс
+            setTimeout(() => {
+                highlight(links.redisCelery, descBlocks.ai, '#e07a5f');
+            }, 4800);
+
+            // Крок 6: Celery Worker зберігає фінальні координати та статус у PostgreSQL
+            setTimeout(() => {
+                highlight(links.celeryPostgres, null, '#e07a5f');
+            }, 6000);
+        }
+
+        // Автоматичний фоновий старт циклу
+        runSimulation();
+        simInterval = setInterval(runSimulation, 8500);
+
+        // Ручний перезапуск симуляції при кліку на вузол Клієнта
+        document.getElementById('nodeClient').addEventListener('click', () => {
+            clearInterval(simInterval);
+            runSimulation();
+            simInterval = setInterval(runSimulation, 8500);
+        });
+
+        // Hover ефекти на куби-вузли для швидкого ознайомлення
+        function addNodeHover(nodeId, descBlockId, color) {
+            const node = document.getElementById(nodeId);
+            const block = document.getElementById(descBlockId);
+            node.addEventListener('mouseenter', () => {
+                block.style.transform = 'scale(1.03)';
+                block.style.borderColor = color;
+            });
+            node.addEventListener('mouseleave', () => {
+                block.style.transform = 'none';
+                block.style.borderColor = nodeId.includes('Celery') || nodeId.includes('Redis') ? '#e07a5f' : nodeId.includes('Client') || nodeId.includes('Fast') ? '#bc84ee' : '#475569';
+            });
+        }
+
+        addNodeHover('nodeClient', 'descClient', '#bc84ee');
+        addNodeHover('nodeNginx', 'descNginx', '#475569');
+        addNodeHover('nodeFastAPI', 'descFastAPI', '#bc84ee');
+        addNodeHover('nodePostgres', 'descPostgres', '#475569');
+        addNodeHover('nodeCelery', 'descAI', '#e07a5f');
+        addNodeHover('nodeRedis', 'descAI', '#e07a5f');
+
+    </script>
+</body>
+</html>
